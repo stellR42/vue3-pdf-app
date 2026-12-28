@@ -1,0 +1,55 @@
+# Publishes to npm when a version tag is pushed (npm version, then git push --follow-tags).
+# Betas go out on their own under the "next" tag. Real releases wait for an approval,
+# which is set up on GitHub under Settings > Environments > npm-release.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check that the tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Check that a real release is on master
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: git merge-base --is-ancestor HEAD origin/master
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run build
+      - run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ contains(github.ref_name, '-') && 'npm-beta' || 'npm-release' }}
+    # Lets npm check that the publish came from this workflow, so there's no npm token to store
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - run: npm publish ./*.tgz --tag "$NPM_TAG"
+        env:
+          NPM_TAG: ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}

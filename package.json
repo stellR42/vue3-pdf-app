@@ -18,9 +18,6 @@
   "files": [
     "dist"
   ],
-  "publishConfig": {
-    "tag": "next"
-  },
   "keywords": [
     "vue",
     "vue3",
