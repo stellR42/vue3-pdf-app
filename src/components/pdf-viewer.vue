@@ -33,6 +33,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = withDefaults(defineProps<PdfViewerProps>(), {
   config: () => toolbarConfig,
+  editable: false,
   title: false,
 });
 // Same events as PdfViewerEmits in types/, in the form defineEmits expects
@@ -90,9 +91,12 @@ async function startViewer() {
     // These need files hosted next to the app, so they stay off
     enableScripting: false,
     rendererSrc: '',
-    // pdf.js only turns these on in Firefox
+    // 0 has the editing tools ready to use, -1 turns them off
+    annotationEditorMode: props.editable ? 0 : -1,
+    // pdf.js only turns these two on in Firefox
     enableSignatureEditor: true,
-    enableComment: true,
+    // Left on, comments already in the PDF would keep their edit and delete buttons
+    enableComment: props.editable,
     // Links in the PDF open in a new tab instead of replacing the host app
     externalLinkTarget: 2,
     defaultZoomValue: props.pageScale ? String(props.pageScale) : '',

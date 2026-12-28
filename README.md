@@ -8,6 +8,8 @@ It's the complete PDF.js viewer inside your Vue app, the same one Firefox uses f
 
 ![pdf sample](./readme/sample.png 'Pdf example')
 
+_Shown with the editing tools on ([`editable`](#editable)). They're off by default._
+
 Coming from 1.x? Version 2 has breaking changes, see [Upgrading from 1.x](#upgrading-from-1x). Originally based on [vue-pdf-app](https://github.com/sandanat/vue-pdf-app).
 
 ## Contents
@@ -18,12 +20,13 @@ Coming from 1.x? Version 2 has breaking changes, see [Upgrading from 1.x](#upgra
 - [Usage](#usage)
 - [Props](#props)
 - [Events](#events)
+- [Saving edits](#saving-edits)
 - [How the viewer behaves](#how-the-viewer-behaves)
 - [Colors](#colors)
 - [Lazy loading](#lazy-loading)
 - [TypeScript](#typescript)
-- [Licenses](#licenses)
 - [Upgrading from 1.x](#upgrading-from-1x)
+- [Licenses](#licenses)
 - [FAQ](https://github.com/stellR42/vue3-pdf-app/blob/master/FAQ.md)
 
 ## Features
@@ -36,7 +39,7 @@ Everything the PDF.js viewer does:
 - thumbnails, outline, attachments and layers sidebar
 - password protected PDFs
 - document properties
-- highlight, text, drawing, image, signature and comment tools
+- highlight, text, drawing, image, signature and comment tools (off by default, turn them on with [`editable`](#editable))
 - JPEG 2000 and JBIG2 images, Chinese, Japanese and Korean text, and PDFs without embedded fonts
 
 Nothing to host: the pdf.js worker, CSS, icons, image decoders, character maps and fonts are all bundled. The decoders, character maps and fonts are separate chunks that only load when a PDF needs them.
@@ -46,7 +49,7 @@ Nothing to host: the pdf.js worker, CSS, icons, image decoders, character maps a
 - Vue 3.2 or newer
 - A bundler that understands ES modules (Vite, webpack 5, Rollup). The package is ES module only.
 - Chrome or Edge 125+, Safari 18+, or a current Firefox
-- A browser. The package uses `window` as soon as it's imported, so it can't be imported during server-side rendering. In a server-rendered app, import it only on the client (see [Lazy loading](#lazy-loading)).
+- A browser. The package uses `window` as soon as it's imported, so it can't be imported during server-side rendering. In a server-rendered app, load it only in the browser (see [Server-side rendering](#server-side-rendering)).
 
 ## Installation
 
@@ -80,11 +83,12 @@ All props are optional.
 | Prop                          | Type                    | What it does                            | When it's read               |
 | ----------------------------- | ----------------------- | --------------------------------------- | ---------------------------- |
 | [`pdf`](#pdf)                 | `string \| ArrayBuffer` | The PDF to show                         | Any time, changes apply      |
-| [`config`](#config)           | `ToolbarConfig`         | Hides toolbar buttons                   | Any time, changes apply      |
-| [`theme`](#theme)             | `'dark' \| 'light'`     | Forces a theme                          | Any time, changes apply      |
-| [`file-name`](#file-name)     | `string`                | Name for downloads                      | Each time a PDF opens        |
 | [`page-number`](#page-number) | `number`                | Page to open at                         | Each time a PDF opens        |
 | [`page-scale`](#page-scale)   | `number \| string`      | Starting zoom                           | Once, when the viewer mounts |
+| [`file-name`](#file-name)     | `string`                | Name for downloads                      | Each time a PDF opens        |
+| [`config`](#config)           | `ToolbarConfig`         | Hides toolbar buttons                   | Any time, changes apply      |
+| [`editable`](#editable)       | `boolean`               | Turns on the editing tools              | Once, when the viewer mounts |
+| [`theme`](#theme)             | `'dark' \| 'light'`     | Forces a theme                          | Any time, changes apply      |
 | [`title`](#title)             | `boolean`               | Puts the PDF's title in the browser tab | Once, when the viewer mounts |
 | [`options`](#options)         | `PdfOptions`            | pdf.js settings                         | Once, when the viewer mounts |
 
@@ -101,11 +105,42 @@ URL of the PDF (blob URLs work), or its contents. An `ArrayBuffer` is copied, so
 <vue-pdf-app :pdf="arrayBuffer" />
 ```
 
+### page-number
+
+- Type: `number`
+
+Page to show when a PDF opens. Without it, a PDF the user has opened before reopens where they left it (see [Reopening a PDF](#reopening-a-pdf)).
+
+```vue
+<vue-pdf-app :page-number="3" />
+```
+
+### page-scale
+
+- Type: `number | 'page-actual' | 'page-width' | 'page-height' | 'page-fit' | 'auto'`
+
+Starting zoom. Numbers are percentages.
+
+```vue
+<vue-pdf-app :page-scale="75" />
+<vue-pdf-app page-scale="page-width" />
+```
+
+### file-name
+
+- Type: `string`
+
+File name used for downloads and shown in document properties. Without it, PDFs opened from an `ArrayBuffer` or blob URL download as `document.pdf`. It only applies to the PDF from the `pdf` prop; a file the user opens from the toolbar keeps its own name.
+
+```vue
+<vue-pdf-app :pdf="blobUrl" file-name="report.pdf" />
+```
+
 ### config
 
 - Type: `ToolbarConfig`
 
-Hides toolbar buttons or whole groups. Set a button or a group to `false` to hide it. Anything you leave out stays visible, so you only list what you want hidden.
+Hides toolbar buttons or whole groups. Set a button or a group to `false` to hide it. Anything you leave out stays visible, so you only list what you want hidden. The `editor…` buttons only show when [`editable`](#editable) is on.
 
 ```vue
 <script setup>
@@ -188,6 +223,19 @@ The presentation mode, open file and bookmark buttons only exist in the secondar
 
 </details>
 
+### editable
+
+- Type: `boolean`
+- Default: `false`
+
+Turns on the editing tools: highlight, text, drawing, image, signature and comment. Without it, comments and highlights already in the PDF still show, but users can't add, change or delete any.
+
+```vue
+<vue-pdf-app editable />
+```
+
+The component doesn't save edits for you, see [Saving edits](#saving-edits). To leave out some of the tools, hide their buttons with [`config`](#config).
+
 ### theme
 
 - Type: `'dark' | 'light'`
@@ -196,37 +244,6 @@ Forces a theme. Leave it unset to follow the browser's light or dark setting.
 
 ```vue
 <vue-pdf-app theme="dark" />
-```
-
-### file-name
-
-- Type: `string`
-
-File name used for downloads and shown in document properties. Without it, PDFs opened from an `ArrayBuffer` or blob URL download as `document.pdf`. It only applies to the PDF from the `pdf` prop; a file the user opens from the toolbar keeps its own name.
-
-```vue
-<vue-pdf-app :pdf="blobUrl" file-name="report.pdf" />
-```
-
-### page-number
-
-- Type: `number`
-
-Page to show when a PDF opens. Without it, a PDF the user has opened before reopens where they left it (see [Reopening a PDF](#reopening-a-pdf)).
-
-```vue
-<vue-pdf-app :page-number="3" />
-```
-
-### page-scale
-
-- Type: `number | 'page-actual' | 'page-width' | 'page-height' | 'page-fit' | 'auto'`
-
-Starting zoom. Numbers are percentages.
-
-```vue
-<vue-pdf-app :page-scale="75" />
-<vue-pdf-app page-scale="page-width" />
 ```
 
 ### title
@@ -250,7 +267,6 @@ Settings passed straight to pdf.js (its `AppOptions`). They're applied after the
 The component's defaults:
 
 - links in the PDF open in a new tab
-- the signature and comment tools are on
 - the viewer adds nothing to the browser's back/forward history
 - JavaScript inside PDFs is off
 - the interface is English
@@ -289,6 +305,37 @@ Two notes on `app`:
 - Don't store it in reactive state (`ref`, `reactive`). It's a large object and Vue would wrap all of it. A plain variable is fine.
 - pdf.js has no types for its viewer, so `app` is typed as `PdfApp` with only the commonly used parts filled in. The rest is `any`.
 
+## Saving edits
+
+With [`editable`](#editable) on, edits live only in the viewer. The Download button includes them in the downloaded file. They're dropped without a prompt when the PDF changes or the viewer unmounts.
+
+To save them in your app, ask pdf.js for the edited PDF. You get the whole file back with the edits in it, not a list of changes:
+
+```vue
+<template>
+  <button @click="saveEdits">Save</button>
+  <vue-pdf-app pdf="/sample.pdf" editable @open="(app) => (viewer = app)" />
+</template>
+
+<script setup>
+import VuePdfApp from 'vue3-pdf-app';
+
+// Not reactive on purpose
+let viewer;
+
+async function saveEdits() {
+  // Finish whatever the user is still typing or drawing
+  viewer.pdfViewer._layerProperties.annotationEditorUIManager?.endCurrentEditing();
+
+  const bytes = await viewer.pdfDocument.saveDocument();
+  const file = new File([bytes], 'sample.pdf', { type: 'application/pdf' });
+  // Upload the file here
+}
+</script>
+```
+
+`viewer.pdfDocument.annotationStorage.size > 0` tells you if there's something to save, for example to warn the user before they leave. It can also be true after the user fills in a form field.
+
 ## How the viewer behaves
 
 ### Keyboard and zoom
@@ -299,11 +346,7 @@ Ctrl+wheel and pinch work the same way: over the viewer they zoom the PDF, anywh
 
 ### Reopening a PDF
 
-When a user opens a PDF they've opened before, it reopens at the page and zoom they left it at. pdf.js remembers this in the browser's `localStorage` for the last 20 files. Set `page-number` to always start on a given page, or pass `:options="{ viewOnLoad: 1 }"` to always start at the top.
-
-### Unsaved edits
-
-Highlights, drawings, comments and other edits live only in the viewer. Download saves them into the downloaded file. They're dropped without a prompt when the PDF changes or the viewer unmounts. If your app doesn't save edits anywhere, hide the editing tools through [`config`](#config).
+When a user opens a PDF they've opened before, it reopens at the page and zoom they left it at. pdf.js remembers this in the browser's `localStorage` for the last 20 files. Set `page-number` to always start on a given page, `page-scale` to always start at a given zoom, or pass `:options="{ viewOnLoad: 1 }"` to always start at the top.
 
 ## Colors
 
@@ -331,6 +374,25 @@ const VuePdfApp = defineAsyncComponent(() => import('vue3-pdf-app'));
 </script>
 ```
 
+### Server-side rendering
+
+Lazy loading isn't enough on its own, because the server loads async components too. Also hold off rendering it until the page is in the browser:
+
+```vue
+<template>
+  <vue-pdf-app v-if="isMounted" style="height: 100vh" pdf="/sample.pdf" />
+</template>
+
+<script setup>
+import { defineAsyncComponent, onMounted, ref } from 'vue';
+
+const VuePdfApp = defineAsyncComponent(() => import('vue3-pdf-app'));
+
+const isMounted = ref(false);
+onMounted(() => (isMounted.value = true));
+</script>
+```
+
 ## TypeScript
 
 Types ship with the package. Besides the component, it exports:
@@ -343,12 +405,10 @@ import VuePdfApp, {
   type PdfDocument, // app.pdfDocument
   type PageScale, // the page-scale prop
   type Theme, // the theme prop
+  type PdfViewerProps, // all the props
+  type PdfViewerEmits, // all the events
 } from 'vue3-pdf-app';
 ```
-
-## Licenses
-
-The package is MIT licensed. It bundles pdf.js and the fonts, character maps and image decoders that come with it. Their license texts are in `dist/THIRD_PARTY_LICENSES.txt`.
 
 ## Upgrading from 1.x
 
@@ -372,4 +432,8 @@ The package is MIT licensed. It bundles pdf.js and the fonts, character maps and
 | Links in the PDF replaced your app                                       | Open in a new tab. `:options="{ externalLinkTarget: 1 }"` restores the old behavior.                                                                                    |
 | Two viewers on one page broke both                                       | The newer one wins, the older one closes.                                                                                                                               |
 
-New in 2.0: the `options` prop, the editing tools (highlight, text, drawing, image, signature, comment), bundled JPEG 2000 and JBIG2 decoders, bundled character maps and fonts, and nothing to host next to your app.
+New in 2.0: the `options` prop, the `editable` prop with the editing tools (highlight, text, drawing, image, signature, comment), bundled JPEG 2000 and JBIG2 decoders, bundled character maps and fonts, and nothing to host next to your app.
+
+## Licenses
+
+The package is MIT licensed. It bundles pdf.js and the fonts, character maps and image decoders that come with it. Their license texts are in `dist/THIRD_PARTY_LICENSES.txt`.

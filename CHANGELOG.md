@@ -4,7 +4,7 @@ Moves from pdf.js 2.4 to pdf.js 6.5 and rebuilds the package with Vite. Breaking
 
 ## Features
 
-1. The editing tools from pdf.js 6: highlight, text, drawing, image, signature and comment.
+1. `editable` prop, which turns on the editing tools from pdf.js 6: highlight, text, drawing, image, signature and comment. Off by default.
 1. `options` prop, passed to pdf.js's `AppOptions`.
 1. JPEG 2000 and JBIG2 images, character maps (Chinese, Japanese, Korean) and the standard fonts are bundled. They load only when a PDF needs them.
 1. Nothing to host next to your app: the worker, CSS and icons are bundled too.

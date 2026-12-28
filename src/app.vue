@@ -13,6 +13,9 @@
       <button type="button" @click="trimToolbar = !trimToolbar">
         {{ trimToolbar ? 'Full' : 'Trimmed' }} toolbar
       </button>
+      <button type="button" @click="editable = !editable">
+        Editing: {{ editable ? 'on' : 'off' }}
+      </button>
       <button type="button" @click="theme = nextTheme[theme ?? 'auto']">
         Theme: {{ theme ?? 'auto' }}
       </button>
@@ -22,9 +25,11 @@
     </div>
     <pdf-viewer
       v-if="show"
+      :key="String(editable)"
       class="viewer"
       :pdf="pdf"
       :config="trimToolbar ? trimmedConfig : undefined"
+      :editable="editable"
       :theme="theme"
       :page-number="2"
       file-name="Custom fileName.pdf"
@@ -40,6 +45,7 @@ import { Theme, ToolbarConfig } from '@/types';
 const show = ref(true);
 const pdf = ref<string | ArrayBuffer | undefined>('/sample.pdf');
 const trimToolbar = ref(false);
+const editable = ref(false);
 const theme = ref<Theme>();
 
 const trimmedConfig: ToolbarConfig = {

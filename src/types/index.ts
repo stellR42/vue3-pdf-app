@@ -69,6 +69,7 @@ export interface ToolbarConfig {
 export interface PdfViewerProps {
   pdf?: string | ArrayBuffer;
   config?: ToolbarConfig;
+  editable?: boolean;
   title?: boolean;
   theme?: Theme;
   fileName?: string;
@@ -102,8 +103,6 @@ export interface PdfOptions {
   spreadModeOnLoad?: -1 | 0 | 1 | 2;
   // 0 select, 1 hand, 2 zoom
   cursorToolOnLoad?: 0 | 1 | 2;
-  // -1 turns the editing tools off, 0 leaves them on
-  annotationEditorMode?: -1 | 0;
   // 0 hide annotations, 1 show them, 2 also allow filling forms, 3 also show stored form values
   annotationMode?: 0 | 1 | 2 | 3;
   // 0 no text layer (no selecting or finding text), 1 on, 2 on unless the PDF forbids copying

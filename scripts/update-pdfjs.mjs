@@ -158,6 +158,14 @@ patch(
   'window.addEventListener("wheel", evt => this.appConfig.appContainer.contains(evt.target) && onWheel.call(this, evt), {',
 );
 
+// With editing off, pdf.js hides the edit buttons by looking them up on the whole page,
+// which finds the wrong ones while an earlier viewer is still on screen
+patch(
+  'web/app.js',
+  'document.getElementById(id)?.classList.add("hidden");',
+  'appConfig.appContainer.querySelector("#" + id)?.classList.add("hidden");',
+);
+
 // pdf.js hides the browser's own beforeprint/afterprint events from every other listener
 // on the page. Only do that while a viewer is showing.
 patch(

@@ -424,7 +424,7 @@ const PDFViewerApplication = {
         this.annotationEditorParams = new AnnotationEditorParams(appConfig.annotationEditorParams, eventBus);
       } else {
         for (const id of ["editorModeButtons", "editorModeSeparator"]) {
-          document.getElementById(id)?.classList.add("hidden");
+          appConfig.appContainer.querySelector("#" + id)?.classList.add("hidden");
         }
       }
     }

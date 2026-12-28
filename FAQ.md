@@ -3,7 +3,7 @@
 - [Can I use the pdf viewer in a dialog?](#can-i-use-the-pdf-viewer-in-a-dialog)
 - [Can I set the starting zoom?](#can-i-set-the-starting-zoom)
 - [Can I open a PDF on a certain page?](#can-i-open-a-pdf-on-a-certain-page)
-- [Can I hide the editing tools?](#can-i-hide-the-editing-tools)
+- [Can I let users edit the PDF?](#can-i-let-users-edit-the-pdf)
 
 Still have a question? Create an issue!
 
@@ -62,18 +62,23 @@ Use `page-number`:
 
 To jump later, set `app.page` on the `app` object.
 
-# Can I hide the editing tools?
+# Can I let users edit the PDF?
 
-Yes, through `config`. Edits only live in the viewer, so hide them if your app doesn't save them anywhere:
+Yes, set `editable`. Edits only live in the viewer until you save them, see [Saving edits](./README.md#saving-edits).
+
+```vue
+<vue-pdf-app pdf="/sample.pdf" editable />
+```
+
+To offer only some of the tools, hide the rest through `config`. This leaves just highlight and comment:
 
 ```vue
 <vue-pdf-app
   pdf="/sample.pdf"
+  editable
   :config="{
     toolbar: {
       toolbarViewerRight: {
-        editorComment: false,
-        editorHighlight: false,
         editorFreeText: false,
         editorInk: false,
         editorStamp: false,
