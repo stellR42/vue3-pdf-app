@@ -23,12 +23,14 @@ import { AppOptions } from '@/pdfjs-dist/lib/web/app_options.js';
 import { getViewerConfiguration } from '@/pdfjs-dist/viewer-config.js';
 import viewerBody from '@/pdfjs-dist/viewer-body.html?raw';
 import viewerCss from '@/pdfjs-dist/viewer.css?inline';
+import toolbarFitCss from '../utils/toolbar-fit.css?inline';
 import { PdfApp, PdfViewerProps } from '../types';
 import {
   getToolbarConfigValue,
   toolbarConfig,
   toolbarElementIds,
 } from '../utils/toolbar-config';
+import { fitToolbar, watchToolbarSize } from '../utils/toolbar-fit';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = withDefaults(defineProps<PdfViewerProps>(), {
@@ -45,6 +47,7 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement>();
 let printContainer: HTMLElement | null = null;
+let stopWatchingToolbar: (() => void) | undefined;
 let started = false;
 let unmounted = false;
 let latestOpen = 0;
@@ -53,12 +56,14 @@ let propDocument: unknown = null;
 
 onMounted(() => {
   addStyles();
+  stopWatchingToolbar = watchToolbarSize(root.value!);
   enqueue(startViewer);
   openPdf();
 });
 
 onBeforeUnmount(() => {
   unmounted = true;
+  stopWatchingToolbar?.();
   enqueue(stopViewer);
 });
 
@@ -192,6 +197,7 @@ function applyToolbarConfig() {
       .querySelector(`#${id}`)
       ?.classList.toggle('vue-pdf-app-hidden', hiddenIds.has(id));
   }
+  fitToolbar(container);
 }
 
 function addStyles() {
@@ -199,6 +205,7 @@ function addStyles() {
   const style = document.createElement('style');
   style.id = 'vue-pdf-app-styles';
   style.textContent = `${viewerCss}
+    ${toolbarFitCss}
     .pdf-app .vue-pdf-app-hidden { display: none !important; }
     @media print {
       body[data-pdfjsprinting] > *:not(#printContainer) { display: none !important; }

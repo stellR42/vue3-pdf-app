@@ -8707,58 +8707,11 @@
   }
 }
 
-@container (max-width: 750px) {
-  .pdf-app #outerContainer .hiddenMediumView {
-    display: none !important;
-  }
-  .pdf-app #outerContainer .visibleMediumView:not(.hidden, [hidden]) {
-    display: contents !important;
-  }
-}
-
-@container (max-width: 690px) {
-  .pdf-app .hiddenSmallView,
-  .pdf-app .hiddenSmallView * {
-    display: none !important;
-  }
-
-  .pdf-app #toolbarContainer #toolbarViewer .toolbarButtonSpacer {
-    width: 0;
-  }
-}
-
-@container (max-width: 560px) {
-  .pdf-app #scaleSelectContainer {
-    display: none;
-  }
-}
-
 .pdf-app #mainContainer {
   container-type: inline-size;
 }
 
-@container (max-width: 750px) {
-  .pdf-app #editorCommentParamsToolbar {
-    margin-inline-start: -36px;
-  }
-}
-
-@container (max-width: 640px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #scaleSelectContainer {
-    display: none;
-  }
-}
-
-@container (max-width: 490px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #numPages {
-    display: none;
-  }
-}
-
 @container (max-width: 400px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #toolbarViewerMiddle {
-    display: none;
-  }
   .pdf-app #editorSignatureParamsToolbar {
     margin-inline-end: -44px;
   }

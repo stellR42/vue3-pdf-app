@@ -279,8 +279,9 @@ const scopeSelector = (selector) => {
 const setOnHtml = ['--viewer-container-height', '--viewsManager-width'];
 let removedPageMargin = false;
 
-// pdf.js hides toolbar buttons and sizes the sidebar and find bar by the browser window.
+// pdf.js sizes the sidebar and find bar and hides toolbar buttons by the browser window.
 // The viewer is often in a popup or next to a form, so go by the viewer's own width.
+// The toolbar rules are dropped, src/utils/toolbar-fit.ts hides buttons when they don't fit.
 const windowWidthRules = new Set(['840px', '750px', '690px', '560px']);
 const windowWidthValues = new Map([
   ['--sidebar-max-width: 50vw', '50cqw'],
@@ -289,35 +290,13 @@ const windowWidthValues = new Map([
 ]);
 // #mainContainer holds everything those rules touch. It's absolutely positioned, so
 // making it a container doesn't change how the viewer sizes itself.
-// pdf.js's own steps don't leave enough room for the editing buttons, hence the rest.
-// The comments and signature panels are moved over where they'd stick out of the viewer.
+// The signature panel is moved over where it would stick out of the viewer.
 const viewerWidthCss = `
 .pdf-app #mainContainer {
   container-type: inline-size;
 }
 
-@container (max-width: 750px) {
-  .pdf-app #editorCommentParamsToolbar {
-    margin-inline-start: -36px;
-  }
-}
-
-@container (max-width: 640px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #scaleSelectContainer {
-    display: none;
-  }
-}
-
-@container (max-width: 490px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #numPages {
-    display: none;
-  }
-}
-
 @container (max-width: 400px) {
-  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #toolbarViewerMiddle {
-    display: none;
-  }
   .pdf-app #editorSignatureParamsToolbar {
     margin-inline-end: -44px;
   }
@@ -342,6 +321,10 @@ const scopePlugin = {
         /^all and \(max-width: (\d+px)\)$/,
       )?.[1];
       if (!windowWidthRules.delete(width)) return;
+      if (width !== '840px') {
+        atRule.remove();
+        return;
+      }
       atRule.name = 'container';
       atRule.params = `(max-width: ${width})`;
     },

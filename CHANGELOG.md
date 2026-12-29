@@ -2,8 +2,9 @@
 
 ## Bugs
 
-1. The toolbar, sidebar and find bar go by the viewer's own width instead of the browser window's, so they no longer run past the edge of a narrow viewer in a popup or next to a form.
-1. With `editable` on, the toolbar also fits on phones and in viewers down to 350px wide. The zoom list is hidden at 640px and below, the page count at 490px and the zoom buttons at 400px.
+1. The toolbar no longer runs past the edge of a narrow viewer, for example in a popup or next to a form. Buttons are hidden only when they run out of room, in this order: print and save (they move to the `>>` menu), the page arrows, the zoom list, the page count and the zoom buttons.
+1. The sidebar and find bar go by the viewer's own width instead of the browser window's.
+1. With `editable` on, the toolbar also fits on phones and in viewers down to 350px wide.
 
 # vue3-pdf-app 2.0.0
 

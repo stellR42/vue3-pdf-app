@@ -1,0 +1,21 @@
+.pdf-app .vue-pdf-app-no-spacer .toolbarButtonSpacer {
+  width: 0 !important;
+}
+
+.pdf-app .vue-pdf-app-no-print-save .hiddenMediumView,
+.pdf-app .vue-pdf-app-no-page-arrows .hiddenSmallView,
+.pdf-app .vue-pdf-app-no-zoom-list #scaleSelectContainer,
+.pdf-app .vue-pdf-app-no-page-count #numPages,
+.pdf-app .vue-pdf-app-no-zoom-buttons #toolbarViewerMiddle {
+  display: none !important;
+}
+
+/* Print and save in the >> menu */
+.pdf-app .vue-pdf-app-no-print-save .visibleMediumView {
+  display: contents !important;
+}
+
+/* Would stick out on the right without print and save next to it */
+.pdf-app .vue-pdf-app-no-print-save #editorCommentParamsToolbar {
+  margin-inline-start: -36px;
+}
