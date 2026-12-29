@@ -290,22 +290,9 @@ const windowWidthValues = new Map([
 ]);
 // #mainContainer holds everything those rules touch. It's absolutely positioned, so
 // making it a container doesn't change how the viewer sizes itself.
-// The signature panel is moved over where it would stick out of the viewer.
 const viewerWidthCss = `
 .pdf-app #mainContainer {
   container-type: inline-size;
-}
-
-@container (max-width: 400px) {
-  .pdf-app #editorSignatureParamsToolbar {
-    margin-inline-end: -44px;
-  }
-  .pdf-app #editorSignatureParamsToolbar::before {
-    inset-inline-end: 43px;
-  }
-  .pdf-app #editorSignatureParamsToolbar::after {
-    inset-inline-end: 45px;
-  }
 }
 `;
 const scopePlugin = {

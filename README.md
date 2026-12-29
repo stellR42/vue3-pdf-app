@@ -305,6 +305,46 @@ Two notes on `app`:
 - Don't store it in reactive state (`ref`, `reactive`). It's a large object and Vue would wrap all of it. A plain variable is fine.
 - pdf.js has no types for its viewer, so `app` is typed as `PdfApp` with only the commonly used parts filled in. The rest is `any`.
 
+## Slots
+
+Two slots put your own buttons in the toolbar:
+
+| Slot                    | Where                                              |
+| ----------------------- | -------------------------------------------------- |
+| `toolbar-left-prepend`  | Left end, before the sidebar button                |
+| `toolbar-right-prepend` | Right side, just before the Print and Save buttons |
+
+Give a button the `toolbarButton` class to make it look like the built-in ones. An `<svg>` directly inside it gets the right size, and its color too if it uses `currentColor`:
+
+```vue
+<template>
+  <vue-pdf-app pdf="/sample.pdf">
+    <template #toolbar-right-prepend>
+      <button
+        type="button"
+        class="toolbarButton"
+        title="Open in new tab"
+        @click="openInNewTab"
+      >
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path d="M9 2h5v5M14 2 7 9M12 9v5H2V4h5" />
+        </svg>
+      </button>
+    </template>
+  </vue-pdf-app>
+</template>
+
+<script setup>
+import VuePdfApp from 'vue3-pdf-app';
+
+function openInNewTab() {
+  window.open('/sample.pdf', '_blank');
+}
+</script>
+```
+
+When the toolbar runs out of room, the viewer hides its own buttons and keeps yours, so keep the slots small. With [`editable`](#editable) on, the toolbar needs a viewer at least 363px wide with one icon button of yours, and 392px with one in each slot. Hiding `toolbarViewerLeft` or `toolbarViewerRight` through [`config`](#config) hides the slot in it too.
+
 ## Saving edits
 
 With [`editable`](#editable) on, edits live only in the viewer. The Download button includes them in the downloaded file. They're dropped without a prompt when the PDF changes or the viewer unmounts.
@@ -407,6 +447,7 @@ import VuePdfApp, {
   type Theme, // the theme prop
   type PdfViewerProps, // all the props
   type PdfViewerEmits, // all the events
+  type PdfViewerSlots, // the slots
 } from 'vue3-pdf-app';
 ```
 
@@ -414,23 +455,23 @@ import VuePdfApp, {
 
 2.0 moves from pdf.js 2.4 to pdf.js 6.5. pdf.js rebuilt its viewer in between, so these changed:
 
-| 1.x                                                                      | 2.0                                                                                                                                                                     |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `import "vue3-pdf-app/dist/icons/main.css"`                              | Remove it. Styles and icons are built in, and the file no longer exists.                                                                                                |
-| Custom icons through `.vue-pdf-app-icon`                                 | Not supported. The viewer uses pdf.js's own icons.                                                                                                                      |
-| `id-config` prop (custom toolbar bound by element id)                    | Removed. Hide buttons with `config` and drive pdf.js from your own buttons through the `app` object from `after-created`, for example `app.zoomIn()` or `app.page = 3`. |
-| Slots (`toolbar-left-prepend`, `footer`, `viewer-header` and the rest)   | Removed. Put your own buttons outside the viewer and use the `app` object as above.                                                                                     |
-| `toggleTheme`, `isSidebarHidden`, `isFindbarHidden` slot props           | Removed with the slots. Use the `theme` prop.                                                                                                                           |
-| `theme.sync` / `v-model:theme`                                           | `theme` is a plain prop now. Leaving it unset follows the browser's setting.                                                                                            |
-| `.pdf-app.dark` / `.pdf-app.light` classes and `--pdf-*` color variables | Removed. See [Colors](#colors).                                                                                                                                         |
-| `config.errorWrapper`                                                    | Removed. pdf.js 6 shows load errors in its own dialog.                                                                                                                  |
-| `config` keys                                                            | Still work. Added `secondaryToolbar.scrollPage` and the editor buttons under `toolbarViewerRight`.                                                                      |
-| UMD build, `<script>` tag, CommonJS `require`                            | ES module only.                                                                                                                                                         |
-| `<link rel="resource" type="application/l10n">` translations             | Only English is bundled.                                                                                                                                                |
-| Old browsers                                                             | Chrome 125+ and Safari 18+ are needed.                                                                                                                                  |
-| Keyboard shortcuts and Ctrl+wheel zoom on the whole page                 | Only inside the viewer.                                                                                                                                                 |
-| Links in the PDF replaced your app                                       | Open in a new tab. `:options="{ externalLinkTarget: 1 }"` restores the old behavior.                                                                                    |
-| Two viewers on one page broke both                                       | The newer one wins, the older one closes.                                                                                                                               |
+| 1.x                                                                      | 2.0                                                                                                                                                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `import "vue3-pdf-app/dist/icons/main.css"`                              | Remove it. Styles and icons are built in, and the file no longer exists.                                                                                                                    |
+| Custom icons through `.vue-pdf-app-icon`                                 | Not supported. The viewer uses pdf.js's own icons.                                                                                                                                          |
+| `id-config` prop (custom toolbar bound by element id)                    | Removed. Hide buttons with `config` and drive pdf.js from your own buttons through the `app` object from `after-created`, for example `app.zoomIn()` or `app.page = 3`.                     |
+| Slots (`footer`, `viewer-header` and the rest)                           | `toolbar-left-prepend` and `toolbar-right-prepend` are back since 2.0.1, see [Slots](#slots). The rest are removed. Put those buttons outside the viewer and use the `app` object as above. |
+| `toggleTheme`, `isSidebarHidden`, `isFindbarHidden` slot props           | Removed. Use the `theme` prop.                                                                                                                                                              |
+| `theme.sync` / `v-model:theme`                                           | `theme` is a plain prop now. Leaving it unset follows the browser's setting.                                                                                                                |
+| `.pdf-app.dark` / `.pdf-app.light` classes and `--pdf-*` color variables | Removed. See [Colors](#colors).                                                                                                                                                             |
+| `config.errorWrapper`                                                    | Removed. pdf.js 6 shows load errors in its own dialog.                                                                                                                                      |
+| `config` keys                                                            | Still work. Added `secondaryToolbar.scrollPage` and the editor buttons under `toolbarViewerRight`.                                                                                          |
+| UMD build, `<script>` tag, CommonJS `require`                            | ES module only.                                                                                                                                                                             |
+| `<link rel="resource" type="application/l10n">` translations             | Only English is bundled.                                                                                                                                                                    |
+| Old browsers                                                             | Chrome 125+ and Safari 18+ are needed.                                                                                                                                                      |
+| Keyboard shortcuts and Ctrl+wheel zoom on the whole page                 | Only inside the viewer.                                                                                                                                                                     |
+| Links in the PDF replaced your app                                       | Open in a new tab. `:options="{ externalLinkTarget: 1 }"` restores the old behavior.                                                                                                        |
+| Two viewers on one page broke both                                       | The newer one wins, the older one closes.                                                                                                                                                   |
 
 New in 2.0: the `options` prop, the `editable` prop with the editing tools (highlight, text, drawing, image, signature, comment), bundled JPEG 2000 and JBIG2 decoders, bundled character maps and fonts, and nothing to host next to your app.
 

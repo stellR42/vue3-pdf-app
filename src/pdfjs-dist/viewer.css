@@ -8710,15 +8710,3 @@
 .pdf-app #mainContainer {
   container-type: inline-size;
 }
-
-@container (max-width: 400px) {
-  .pdf-app #editorSignatureParamsToolbar {
-    margin-inline-end: -44px;
-  }
-  .pdf-app #editorSignatureParamsToolbar::before {
-    inset-inline-end: 43px;
-  }
-  .pdf-app #editorSignatureParamsToolbar::after {
-    inset-inline-end: 45px;
-  }
-}

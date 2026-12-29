@@ -5,8 +5,17 @@
     :style="theme ? { colorScheme: theme } : undefined"
     dir="ltr"
     tabindex="0"
-    v-html="viewerBody"
-  ></div>
+  >
+    <div style="display: contents" v-html="viewerBody"></div>
+    <template v-if="toolbarSlots">
+      <Teleport :to="toolbarSlots.left">
+        <slot name="toolbar-left-prepend"></slot>
+      </Teleport>
+      <Teleport :to="toolbarSlots.right">
+        <slot name="toolbar-right-prepend"></slot>
+      </Teleport>
+    </template>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -24,6 +33,7 @@ import { getViewerConfiguration } from '@/pdfjs-dist/viewer-config.js';
 import viewerBody from '@/pdfjs-dist/viewer-body.html?raw';
 import viewerCss from '@/pdfjs-dist/viewer.css?inline';
 import toolbarFitCss from '../utils/toolbar-fit.css?inline';
+import toolbarSlotsCss from '../utils/toolbar-slots.css?inline';
 import { PdfApp, PdfViewerProps } from '../types';
 import {
   getToolbarConfigValue,
@@ -31,7 +41,8 @@ import {
   toolbarElementIds,
 } from '../utils/toolbar-config';
 import { fitToolbar, watchToolbarSize } from '../utils/toolbar-fit';
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { addToolbarSlots } from '../utils/toolbar-slots';
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
 const props = withDefaults(defineProps<PdfViewerProps>(), {
   config: () => toolbarConfig,
@@ -46,6 +57,7 @@ const emit = defineEmits<{
 }>();
 
 const root = ref<HTMLElement>();
+const toolbarSlots = shallowRef<ReturnType<typeof addToolbarSlots>>();
 let printContainer: HTMLElement | null = null;
 let stopWatchingToolbar: (() => void) | undefined;
 let started = false;
@@ -56,6 +68,7 @@ let propDocument: unknown = null;
 
 onMounted(() => {
   addStyles();
+  toolbarSlots.value = addToolbarSlots(root.value!);
   stopWatchingToolbar = watchToolbarSize(root.value!);
   enqueue(startViewer);
   openPdf();
@@ -206,6 +219,7 @@ function addStyles() {
   style.id = 'vue-pdf-app-styles';
   style.textContent = `${viewerCss}
     ${toolbarFitCss}
+    ${toolbarSlotsCss}
     .pdf-app .vue-pdf-app-hidden { display: none !important; }
     @media print {
       body[data-pdfjsprinting] > *:not(#printContainer) { display: none !important; }

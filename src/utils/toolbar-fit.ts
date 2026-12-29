@@ -9,7 +9,12 @@ const steps = [
 ];
 
 export function fitToolbar(container: HTMLElement) {
-  const toolbar = container.querySelector('#toolbarViewer')!;
+  const toolbar = container.querySelector<HTMLElement>('#toolbarViewer')!;
+  const leftSlot = toolbar.querySelector<HTMLElement>('.vue-pdf-app-slot')!;
+  toolbar.style.setProperty(
+    '--vue-pdf-app-left-slot-width',
+    `${leftSlot.offsetWidth}px`,
+  );
   toolbar.classList.remove(...steps);
   for (const step of steps) {
     if (!isOverflowing(toolbar)) return;
@@ -24,6 +29,9 @@ export function watchToolbarSize(container: HTMLElement) {
   // Also runs when a viewer that started out hidden is shown
   const resizeObserver = new ResizeObserver(fit);
   resizeObserver.observe(container.querySelector('#toolbarContainer')!);
+  container
+    .querySelectorAll('.vue-pdf-app-slot')
+    .forEach((slot) => resizeObserver.observe(slot));
 
   // The page count changes with the PDF, and signed PDFs can get an extra button
   const contentObserver = new MutationObserver(fit);

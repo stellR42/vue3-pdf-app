@@ -1,0 +1,19 @@
+.pdf-app .vue-pdf-app-slot:empty {
+  display: none;
+}
+
+/* Same look as pdf.js's own buttons, which draw their icon in ::before */
+.pdf-app .vue-pdf-app-slot .toolbarButton {
+  color: var(--toolbar-icon-bg-color);
+}
+.pdf-app .vue-pdf-app-slot .toolbarButton:is(:hover, :focus-visible) {
+  color: var(--toolbar-icon-hover-bg-color);
+}
+.pdf-app .vue-pdf-app-slot .toolbarButton::before {
+  display: none;
+}
+.pdf-app .vue-pdf-app-slot .toolbarButton > svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  opacity: var(--toolbar-icon-opacity);
+}

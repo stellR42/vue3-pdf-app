@@ -85,6 +85,11 @@ export type PdfViewerEmits = {
   'pages-rendered': (app: PdfApp) => void;
 };
 
+export interface PdfViewerSlots {
+  'toolbar-left-prepend'?: (props: {}) => any;
+  'toolbar-right-prepend'?: (props: {}) => any;
+}
+
 export type Theme = 'dark' | 'light';
 
 export type PageScale =

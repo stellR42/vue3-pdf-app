@@ -19,3 +19,29 @@
 .pdf-app .vue-pdf-app-no-print-save #editorCommentParamsToolbar {
   margin-inline-start: -36px;
 }
+
+/* These two would stick out on the left */
+@container (max-width: 500px) {
+  .pdf-app :is(#editorSignatureParamsToolbar, #editorHighlightParamsToolbar) {
+    margin-inline-end: -60px;
+  }
+  .pdf-app
+    :is(#editorSignatureParamsToolbar, #editorHighlightParamsToolbar)::before {
+    inset-inline-end: 59px;
+  }
+  .pdf-app
+    :is(#editorSignatureParamsToolbar, #editorHighlightParamsToolbar)::after {
+    inset-inline-end: 61px;
+  }
+}
+
+/* The left slot moves the find button over. Keep the find bar where it was, with its arrow on the button. */
+.pdf-app #findbar {
+  margin-inline-start: calc(-1 * var(--vue-pdf-app-left-slot-width, 0px));
+}
+.pdf-app #findbar::before {
+  inset-inline-start: calc(var(--vue-pdf-app-left-slot-width, 0px) - 1px);
+}
+.pdf-app #findbar::after {
+  inset-inline-start: calc(var(--vue-pdf-app-left-slot-width, 0px) + 1px);
+}

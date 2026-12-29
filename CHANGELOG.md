@@ -1,5 +1,9 @@
 # vue3-pdf-app 2.0.1
 
+## Features
+
+1. `toolbar-left-prepend` and `toolbar-right-prepend` slots, for your own buttons in the toolbar. They work like in 1.x, without the slot props. See [Slots](./README.md#slots) in the README.
+
 ## Bugs
 
 1. The toolbar no longer runs past the edge of a narrow viewer, for example in a popup or next to a form. Buttons are hidden only when they run out of room, in this order: print and save (they move to the `>>` menu), the page arrows, the zoom list, the page count and the zoom buttons.
