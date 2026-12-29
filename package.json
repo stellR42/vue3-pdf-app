@@ -1,6 +1,6 @@
 {
   "name": "vue3-pdf-app",
-  "version": "2.0.1-beta.3",
+  "version": "2.0.1",
   "description": "Vue 3 PDF viewer component built on the PDF.js 6.5 viewer: full toolbar, search, thumbnails, annotations, print and download. TypeScript types, nothing to host.",
   "type": "module",
   "module": "dist/vue3-pdf-app.js",
