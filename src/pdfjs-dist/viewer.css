@@ -5584,7 +5584,7 @@
   --sidebar-backdrop-filter: blur(7px);
   --sidebar-width: 230px;
   --sidebar-min-width: min-content;
-  --sidebar-max-width: 50vw;
+  --sidebar-max-width: 50cqw;
   --sidebar-block-padding: 8px;
 
   --views-text-color: var(--text-color, light-dark(#15141a, #fbfbfe));
@@ -8316,7 +8316,7 @@
   width: -moz-max-content;
 
   width: max-content;
-  max-width: 90vw;
+  max-width: calc(100cqw - 80px);
   min-height: var(--toolbar-height);
   height: auto;
   position: absolute;
@@ -8698,7 +8698,7 @@
         animation: progressIndeterminate 1s linear infinite;
       }
 
-@media all and (max-width: 840px) {
+@container (max-width: 840px) {
   .pdf-app #sidebarContainer {
     background-color: var(--sidebar-narrow-bg-color);
   }
@@ -8707,7 +8707,7 @@
   }
 }
 
-@media all and (max-width: 750px) {
+@container (max-width: 750px) {
   .pdf-app #outerContainer .hiddenMediumView {
     display: none !important;
   }
@@ -8716,7 +8716,7 @@
   }
 }
 
-@media all and (max-width: 690px) {
+@container (max-width: 690px) {
   .pdf-app .hiddenSmallView,
   .pdf-app .hiddenSmallView * {
     display: none !important;
@@ -8727,8 +8727,45 @@
   }
 }
 
-@media all and (max-width: 560px) {
+@container (max-width: 560px) {
   .pdf-app #scaleSelectContainer {
     display: none;
+  }
+}
+
+.pdf-app #mainContainer {
+  container-type: inline-size;
+}
+
+@container (max-width: 750px) {
+  .pdf-app #editorCommentParamsToolbar {
+    margin-inline-start: -36px;
+  }
+}
+
+@container (max-width: 640px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #scaleSelectContainer {
+    display: none;
+  }
+}
+
+@container (max-width: 490px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #numPages {
+    display: none;
+  }
+}
+
+@container (max-width: 400px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #toolbarViewerMiddle {
+    display: none;
+  }
+  .pdf-app #editorSignatureParamsToolbar {
+    margin-inline-end: -44px;
+  }
+  .pdf-app #editorSignatureParamsToolbar::before {
+    inset-inline-end: 43px;
+  }
+  .pdf-app #editorSignatureParamsToolbar::after {
+    inset-inline-end: 45px;
   }
 }

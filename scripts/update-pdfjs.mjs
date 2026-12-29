@@ -278,6 +278,57 @@ const scopeSelector = (selector) => {
 // them on .pdf-app would override what the JS sets.
 const setOnHtml = ['--viewer-container-height', '--viewsManager-width'];
 let removedPageMargin = false;
+
+// pdf.js hides toolbar buttons and sizes the sidebar and find bar by the browser window.
+// The viewer is often in a popup or next to a form, so go by the viewer's own width.
+const windowWidthRules = new Set(['840px', '750px', '690px', '560px']);
+const windowWidthValues = new Map([
+  ['--sidebar-max-width: 50vw', '50cqw'],
+  // The find bar opens up to 75px in from the left edge
+  ['max-width: 90vw', 'calc(100cqw - 80px)'],
+]);
+// #mainContainer holds everything those rules touch. It's absolutely positioned, so
+// making it a container doesn't change how the viewer sizes itself.
+// pdf.js's own steps don't leave enough room for the editing buttons, hence the rest.
+// The comments and signature panels are moved over where they'd stick out of the viewer.
+const viewerWidthCss = `
+.pdf-app #mainContainer {
+  container-type: inline-size;
+}
+
+@container (max-width: 750px) {
+  .pdf-app #editorCommentParamsToolbar {
+    margin-inline-start: -36px;
+  }
+}
+
+@container (max-width: 640px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #scaleSelectContainer {
+    display: none;
+  }
+}
+
+@container (max-width: 490px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #numPages {
+    display: none;
+  }
+}
+
+@container (max-width: 400px) {
+  .pdf-app #toolbarViewer:has(#editorModeButtons:not(.hidden)) #toolbarViewerMiddle {
+    display: none;
+  }
+  .pdf-app #editorSignatureParamsToolbar {
+    margin-inline-end: -44px;
+  }
+  .pdf-app #editorSignatureParamsToolbar::before {
+    inset-inline-end: 43px;
+  }
+  .pdf-app #editorSignatureParamsToolbar::after {
+    inset-inline-end: 45px;
+  }
+}
+`;
 const scopePlugin = {
   postcssPlugin: 'scope-to-pdf-app',
   AtRule: {
@@ -286,6 +337,20 @@ const scopePlugin = {
       atRule.remove();
       removedPageMargin = true;
     },
+    media(atRule) {
+      const width = atRule.params.match(
+        /^all and \(max-width: (\d+px)\)$/,
+      )?.[1];
+      if (!windowWidthRules.delete(width)) return;
+      atRule.name = 'container';
+      atRule.params = `(max-width: ${width})`;
+    },
+  },
+  Declaration(decl) {
+    const key = `${decl.prop}: ${decl.value}`;
+    if (!windowWidthValues.has(key)) return;
+    decl.value = windowWidthValues.get(key);
+    windowWidthValues.delete(key);
   },
   Rule(rule) {
     if (rule.parent?.type === 'atrule' && /keyframes$/.test(rule.parent.name))
@@ -325,7 +390,17 @@ if (!removedPageMargin) {
   console.error("Couldn't find the @page rule in viewer.css");
   process.exit(1);
 }
-fs.writeFileSync(path.join(outDir, 'viewer.css'), scopedCss.css);
+const missingWidths = [...windowWidthRules, ...windowWidthValues.keys()];
+if (missingWidths.length) {
+  console.error(
+    `Couldn't find these window width rules in viewer.css: ${missingWidths.join(', ')}`,
+  );
+  process.exit(1);
+}
+fs.writeFileSync(
+  path.join(outDir, 'viewer.css'),
+  scopedCss.css + viewerWidthCss,
+);
 
 const version = JSON.parse(
   fs.readFileSync(path.join(pdfjsDir, 'build', 'version.json'), 'utf8'),

@@ -1,3 +1,10 @@
+# vue3-pdf-app 2.0.1
+
+## Bugs
+
+1. The toolbar, sidebar and find bar go by the viewer's own width instead of the browser window's, so they no longer run past the edge of a narrow viewer in a popup or next to a form.
+1. With `editable` on, the toolbar also fits on phones and in viewers down to 350px wide. The zoom list is hidden at 640px and below, the page count at 490px and the zoom buttons at 400px.
+
 # vue3-pdf-app 2.0.0
 
 Moves from pdf.js 2.4 to pdf.js 6.5 and rebuilds the package with Vite. Breaking changes are listed in [Upgrading from 1.x](./README.md#upgrading-from-1x) in the README.
