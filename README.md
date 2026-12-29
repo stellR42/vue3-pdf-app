@@ -314,7 +314,7 @@ Two slots put your own buttons in the toolbar:
 | `toolbar-left-prepend`  | Left end, before the sidebar button                |
 | `toolbar-right-prepend` | Right side, just before the Print and Save buttons |
 
-Give a button the `toolbarButton` class to make it look like the built-in ones. An `<svg>` directly inside it gets the right size, and its color too if it uses `currentColor`:
+Give a button the `toolbarButton` class, pdf.js's own button class, to make it look like the built-in ones. It only has room for an icon, so put the label in `title`. An `<svg>` directly inside it gets the right size, and its color too if it uses `currentColor`:
 
 ```vue
 <template>
